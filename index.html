@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University of Verenizia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary:#1c2a4d;
+    --secondary:#c8a94c;
+    --light:#f4f6fb;
+    --dark:#111827;
+}
+
+body.dark {
+    --light:#111827;
+    --dark:#f4f6fb;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
+
+body{
+    background:var(--light);
+    color:var(--dark);
+    transition:.3s;
+}
+
+header{
+    background:var(--primary);
+    color:white;
+    padding:20px 10%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+nav a{
+    color:white;
+    margin-left:20px;
+    text-decoration:none;
+}
+
+nav a:hover{color:var(--secondary);}
+
+.hero{
+    background:linear-gradient(rgba(28,42,77,.8),rgba(28,42,77,.8)),
+    url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1');
+    background-size:cover;
+    color:white;
+    padding:100px 10%;
+    text-align:center;
+}
+
+.section{padding:60px 10%;}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin:10px 0;
+    box-shadow:0 5px 15px rgba(0,0,0,.05);
+}
+
+body.dark .card{background:#1f2937;color:white;}
+
+.btn{
+    background:var(--secondary);
+    border:none;
+    padding:10px 20px;
+    cursor:pointer;
+    border-radius:5px;
+    margin-top:10px;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+#responseBox{margin-top:20px;padding:20px;border-radius:8px;display:none;}
+
+.accepted{background:#d4edda;color:#155724;}
+.rejected{background:#f8d7da;color:#721c24;}
+
+footer{text-align:center;padding:20px;background:var(--primary);color:white;margin-top:40px;}
+
+.hidden{display:none;}
+
+#confettiCanvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+    <h1>University of Verenizia</h1>
+    <nav>
+        <a href="#apply">Apply</a>
+        <a href="#login">Student Login</a>
+        <a href="#admin">Admin</a>
+        <a href="#" onclick="toggleDarkMode()">Dark Mode</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <h2>Ranked #1 in Northern Southern Italy</h2>
+    <p>Acceptance Rate: 12% | Established 1894</p>
+</div>
+
+<div class="section" id="apply">
+    <h2>Application Portal</h2>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="number" id="gpa" placeholder="GPA (0-4.0)">
+    <select id="program">
+        <option>Architecture</option>
+        <option>Business</option>
+        <option>Computer Science</option>
+        <option>Fine Arts</option>
+    </select>
+    <textarea id="essay" placeholder="Why should we accept you?"></textarea>
+    <button class="btn" onclick="submitApplication()">Submit Application</button>
+    <div id="responseBox"></div>
+</div>
+
+<div class="section hidden" id="studentPortal">
+    <h2>Student Portal</h2>
+    <div id="studentInfo"></div>
+    <div id="studentID"></div>
+</div>
+
+<div class="section" id="login">
+    <h2>Student Login</h2>
+    <input type="text" id="loginName" placeholder="Enter Full Name">
+    <button class="btn" onclick="loginStudent()">Login</button>
+</div>
+
+<div class="section" id="admin">
+    <h2>Admin Panel</h2>
+    <button class="btn" onclick="viewApplications()">View Applications</button>
+    <div id="adminPanel"></div>
+</div>
+
+<footer>
+© 2026 University of Verenizia
+</footer>
+
+<script>
+let applications = JSON.parse(localStorage.getItem("applications")) || [];
+
+function toggleDarkMode(){
+    document.body.classList.toggle("dark");
+}
+
+function submitApplication(){
+    const name=document.getElementById("name").value;
+    const gpa=parseFloat(document.getElementById("gpa").value);
+    const essay=document.getElementById("essay").value;
+    const response=document.getElementById("responseBox");
+
+    if(!name||!gpa||!essay){alert("Complete all fields.");return;}
+
+    let accepted=Math.random()<0.12 && gpa>=3.0;
+
+    let studentID="UV"+Math.floor(Math.random()*100000);
+
+    applications.push({name,gpa,program:program.value,essay,accepted,studentID});
+    localStorage.setItem("applications",JSON.stringify(applications));
+
+    response.style.display="block";
+
+    if(accepted){
+        response.className="accepted";
+        response.innerHTML=`🎉 Congratulations ${name}! You are ACCEPTED!<br>
+        Your Student ID: ${studentID}<br>
+        Email: ${name.replace(" ",".").toLowerCase()}@verenzia.edu`;
+        launchConfetti();
+    }else{
+        response.className="rejected";
+        response.innerHTML=`We regret to inform you ${name}, admission denied.<br>
+        (Our acceptance rate is 12% 😔)`;
+    }
+}
+
+function loginStudent(){
+    const name=document.getElementById("loginName").value;
+    const found=applications.find(app=>app.name===name&&app.accepted);
+
+    if(found){
+        document.getElementById("studentPortal").classList.remove("hidden");
+        document.getElementById("studentInfo").innerHTML=
+        `Welcome ${found.name}<br>Program: ${found.program}<br>GPA: ${found.gpa}`;
+
+        document.getElementById("studentID").innerHTML=
+        `<div class="card">
+        <h3>University ID Card</h3>
+        <p>Name: ${found.name}</p>
+        <p>ID: ${found.studentID}</p>
+        <p>University of Verenizia</p>
+        </div>`;
+    }else{
+        alert("No accepted student found.");
+    }
+}
+
+function viewApplications(){
+    let panel=document.getElementById("adminPanel");
+    panel.innerHTML="";
+    applications.forEach((app,i)=>{
+        panel.innerHTML+=`
+        <div class="card">
+        <strong>${app.name}</strong><br>
+        GPA: ${app.gpa}<br>
+        Status: ${app.accepted?"Accepted":"Rejected"}<br>
+        <button onclick="forceAccept(${i})">Force Accept</button>
+        <button onclick="forceReject(${i})">Force Reject</button>
+        </div>`;
+    });
+}
+
+function forceAccept(i){
+    applications[i].accepted=true;
+    localStorage.setItem("applications",JSON.stringify(applications));
+    viewApplications();
+}
+
+function forceReject(i){
+    applications[i].accepted=false;
+    localStorage.setItem("applications",JSON.stringify(applications));
+    viewApplications();
+}
+
+/* CONFETTI */
+const canvas=document.getElementById("confettiCanvas");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let confetti=[];
+
+function launchConfetti(){
+    for(let i=0;i<200;i++){
+        confetti.push({
+            x:Math.random()*canvas.width,
+            y:Math.random()*canvas.height- canvas.height,
+            r:Math.random()*6+2,
+            d:Math.random()*200
+        });
+    }
+    animateConfetti();
+}
+
+function animateConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confetti.forEach((c,i)=>{
+        ctx.beginPath();
+        ctx.arc(c.x,c.y,c.r,0,Math.PI*2,false);
+        ctx.fillStyle="hsl("+Math.random()*360+",100%,50%)";
+        ctx.fill();
+        c.y+=2;
+        if(c.y>canvas.height) confetti.splice(i,1);
+    });
+    if(confetti.length>0) requestAnimationFrame(animateConfetti);
+}
+</script>
+
+</body>
+</html>
